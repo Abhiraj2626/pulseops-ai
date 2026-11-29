@@ -25,12 +25,12 @@ import {
 
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/store/useWorkspaceStore";
+import { useRouter } from "next/navigation";
 
 interface WorkspaceShellProps {
   tenants: TenantWorkSpace[];
   activeTenant: TenantWorkSpace;
   currentUserRole: UserRole;
-  onTenantChange: (tenantId: string) => void;
   children: React.ReactNode;
 }
 
@@ -38,10 +38,14 @@ export function WorkspaceShell({
   tenants,
   activeTenant,
   currentUserRole,
-  onTenantChange,
   children,
 }: WorkspaceShellProps) {
+  const router = useRouter();
   const { isCopilotOpen, toogleCopilot } = useWorkspaceStore();
+
+  const handleTenantUpdate = (newSlug: string) => {
+    router.push(`/org/${newSlug}/team`);
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -55,13 +59,13 @@ export function WorkspaceShell({
           </span>
           <span className="text-muted-foreground">/</span>
 
-          <Select value={activeTenant.id} onValueChange={onTenantChange}>
+          <Select value={activeTenant.slug} onValueChange={handleTenantUpdate}>
             <SelectTrigger className="w-[210px] h-8 text-xs">
               <SelectValue placeholder="Select organization" />
             </SelectTrigger>
             <SelectContent>
               {tenants.map((t) => (
-                <SelectItem key={t.id} value={t.id} className="text-xs">
+                <SelectItem key={t.id} value={t.slug} className="text-xs">
                   {t.name} ({t.plan.toUpperCase()})
                 </SelectItem>
               ))}
