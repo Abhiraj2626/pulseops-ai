@@ -23,6 +23,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@next/bundle-analyzer": "^16.5.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

@@ -1,4 +1,9 @@
 import type { NextConfig } from "next";
+import bundleAnlyser from "@next/bundle-analyzer";
+
+const withBundleAnaluser = bundleAnlyser({
+  enabled: process.env.ANALYZE === "true",
+});
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -14,4 +19,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withBundleAnaluser(nextConfig);

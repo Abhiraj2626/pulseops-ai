@@ -8,8 +8,27 @@ import {
   QueryClient,
 } from "@tanstack/react-query";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 export default async function TeamPage({
+  params,
+}: {
+  params: Promise<{ tenantSlug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background p-6 text-xs text-muted-foreground">
+          Loading workspace...
+        </div>
+      }
+    >
+      <TeamPageResolver params={params} />
+    </Suspense>
+  );
+}
+
+async function TeamPageResolver({
   params,
 }: {
   params: Promise<{ tenantSlug: string }>;

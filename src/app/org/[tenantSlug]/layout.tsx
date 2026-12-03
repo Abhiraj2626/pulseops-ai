@@ -1,9 +1,29 @@
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { getAllTenants, getTenantBySlug } from "@/lib/server/tenant";
 import { notFound } from "next/navigation";
-import React from "react";
+import React, { Suspense } from "react";
 
 export default async function TenantLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ tenantSlug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background p-6 text-xs text-muted-foreground">
+          Loading workspace...
+        </div>
+      }
+    >
+      <TenantLayoutResolver params={params}>{children}</TenantLayoutResolver>
+    </Suspense>
+  );
+}
+
+async function TenantLayoutResolver({
   children,
   params,
 }: {
