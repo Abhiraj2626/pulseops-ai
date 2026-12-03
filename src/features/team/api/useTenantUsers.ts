@@ -1,10 +1,11 @@
 import { useAsyncQuery } from "@/hooks/useAsyncQuery";
 import { TenantUser, UserRole } from "@/types/tenant";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { teamKeys } from "./teamQueries";
 
 export function useTenantUsers(tenantId: string) {
   return useAsyncQuery<TenantUser[]>({
-    queryKey: ["tenant-user", tenantId],
+    queryKey: teamKeys.byTenant(tenantId),
     queryFn: async () => {
       const res = await fetch(`/api/tenants/${tenantId}/users`);
       if (!res.ok) throw new Error("unable to load workspace member");
@@ -34,29 +35,32 @@ export function useUpdateUserRole(tenantId: string) {
       return res.json();
     },
     onMutate: async ({ userId, role }) => {
-      await queryClient.cancelQueries({ queryKey: ["tenant-user", tenantId] });
-      const previousUsers = queryClient.getQueryData<TenantUser[]>([
-        "tenant-user",
-        tenantId,
-      ]);
+      await queryClient.cancelQueries({
+        queryKey: teamKeys.byTenant(tenantId),
+      });
+      const previousUsers = queryClient.getQueryData<TenantUser[]>(
+        teamKeys.byTenant(tenantId),
+      );
 
-      queryClient.setQueryData<TenantUser[]>(["tenant-user", tenantId], (old) =>
-        old?.map((oldUSer) =>
-          oldUSer.id === userId ? { ...oldUSer, role } : oldUSer,
-        ),
+      queryClient.setQueryData<TenantUser[]>(
+        teamKeys.byTenant(tenantId),
+        (old) =>
+          old?.map((oldUSer) =>
+            oldUSer.id === userId ? { ...oldUSer, role } : oldUSer,
+          ),
       );
       return { previousUsers };
     },
     onError: (_err, _vars, context) => {
       if (context?.previousUsers) {
         queryClient.setQueryData<TenantUser[]>(
-          ["tenant-user", tenantId],
+          teamKeys.byTenant(tenantId),
           context.previousUsers,
         );
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["tenant-user", tenantId] });
+      queryClient.invalidateQueries({ queryKey: teamKeys.byTenant(tenantId) });
     },
   });
 }

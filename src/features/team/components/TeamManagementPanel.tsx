@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   useTenantUsers,
   useUpdateUserRole,
@@ -14,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+import { InviteMemberDialog } from "@/features/team/components/InviteMemberDialog";
 export const TeamManagementPanel = ({
   tenant,
 }: {
@@ -40,6 +42,7 @@ export const TeamManagementPanel = ({
                 Syncing...
               </span>
             )}
+            <InviteMemberDialog tenant={tenant} />
           </div>
           <p className="text-xs text-muted-foreground mt-1">
             Monthly AI Budget {tenant.monthlyBudgetUsd.toLocaleString()} .Plan{" "}
