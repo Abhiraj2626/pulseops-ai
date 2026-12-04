@@ -28,7 +28,7 @@ async function AnalyticsResolver({
   const { tenantSlug } = await params;
   const activeTenant = await getTenantBySlug(tenantSlug);
   if (!activeTenant) return notFound();
-  const initialTransaction = generateTenantTransactions(activeTenant.id);
+  const initialTransaction = generateTenantTransactions(activeTenant.id, 50000);
   return (
     <TransactionsExplorer
       tenant={activeTenant}
