@@ -26,6 +26,8 @@ import {
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/store/useWorkspaceStore";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 interface WorkspaceShellProps {
   tenants: TenantWorkSpace[];
@@ -92,20 +94,26 @@ export function WorkspaceShell({
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        <aside className="w-56 border-r border-border p-3 hidden md-flex flex-col gap-1 bg-card/40">
+        <aside className="w-56 border-r border-border p-3 md-flex flex-col gap-1 bg-card/40">
           <NavItem
             icon={<LayoutDashboard className="w-4 h-4" />}
             label="Revenue & KPIs"
-            active
+            path={`/org/${activeTenant.slug}/analytics`}
           />
-          <NavItem icon={<Users className="w-4 h-4" />} label="Team & RBAC" />
+          <NavItem
+            icon={<Users className="w-4 h-4" />}
+            label="Team & RBAC"
+            path={`/org/${activeTenant.slug}/team`}
+          />
           <NavItem
             icon={<FileText className="w-4 h-4" />}
             label="RAG Knowledge Base"
+            path={`/org/${activeTenant.slug}/team1`}
           />
           <NavItem
             icon={<ShieldAlert className="w-4 h-4" />}
             label="AI Audit & FinOps"
+            path={`/org/${activeTenant.slug}/team2`}
           />
         </aside>
 
@@ -146,23 +154,26 @@ export function WorkspaceShell({
 function NavItem({
   icon,
   label,
-  active = false,
+  path,
 }: {
   icon: React.ReactNode;
   label: string;
-  active?: boolean;
+  path: string;
 }) {
+  const pathName = usePathname();
+  const isActive = path === pathName;
   return (
-    <button
+    <Link
+      href={path}
       className={cn(
         "flex items-center gap-2 px-3 py-2 rounded-mg text-xs font-medium transition text-left",
-        active
+        isActive
           ? "bg-secondary text-secondary-foreground shadow-xs"
           : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
       )}
     >
       {icon}
       {label}
-    </button>
+    </Link>
   );
 }
